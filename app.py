@@ -64,6 +64,10 @@ def register():
     if form.validate_on_submit():
         hashed_pw = generate_password_hash(form.password.data)
         user = User(email=form.email.data, password=hashed_pw)
+        existing_user = User.query.filter_by(email=form.email.data).first()
+        if existing_user:
+            flash("Email already registered.")
+            return redirect(url_for('register'))
         db.session.add(user)
         db.session.commit()
         flash("Registration successful!")
@@ -96,8 +100,8 @@ def logout():
 @app.route('/students')
 @login_required
 def students():
-    student_list = Student.query.all()
-    return render_template('students.html', students=student_list)
+    students = Student.query.order_by(Student.full_name).all()
+    return render_template('students.html', students=students)
 
 # Add new student
 @app.route('/add-student', methods=['POST'])
