@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+
+{% if current_user.role == 'admin' %}
+  <div class="card">
+    <h2>Add a student</h2>
+    <form method="post" action="{{ url_for('add_student') }}" class="add-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div>
+        <label for="full_name">Full name</label>
+        <input type="text" id="full_name" name="full_name" required>
+      </div>
+      <div>
+        <label for="email">Email</label>
+        <input type="email" id="email" name="email" required>
+      </div>
+      <button type="submit">Add</button>
+    </form>
+  </div>
+{% else %}
+  <div class="card">
+    <p class="muted" style="margin:0">You are logged in as a <strong>viewer</strong>. This list is read-only.</p>
+  </div>
+{% endif %}
+
+<div class="card">
+  <h2>Students ({{ students|length }})</h2>
+  {% if students %}
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Full name</th><th>Email</th>
+        {% if current_user.role == 'admin' %}<th>Actions</th>{% endif %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for s in students %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td>{{ s.full_name }}</td>
+        <td>{{ s.email }}</td>
+        {% if current_user.role == 'admin' %}
+        <td>
+          <form method="post" action="{{ url_for('delete_student', student_id=s.id) }}"
+                onsubmit='return confirm({{ ("Delete " ~ s.full_name ~ "?")|tojson }});'>
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <button type="submit" class="danger">Delete</button>
+          </form>
+        </td>
+        {% endif %}
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p class="muted">There are no student records yet.</p>
+  {% endif %}
+</div>
+{% endblock %}
